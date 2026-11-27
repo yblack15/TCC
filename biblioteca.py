@@ -1,3 +1,5 @@
+import sqlite3
+from werkzeug.security import check_password_hash
 import hmac
 import os
 import secrets
@@ -75,26 +77,50 @@ def abrir_pdf(nome_pdf):
     return send_from_directory(PASTA_PDFS, nome_pdf)
 
 
+
 @app.route("/admin/login", methods=["GET", "POST"])
 def login():
     if administrador_logado():
         return redirect(url_for("admin"))
+
     if request.method == "POST":
         validar_csrf()
-        usuario_configurado = os.environ.get("ADMIN_USERNAME")
-        senha_configurada = os.environ.get("ADMIN_PASSWORD")
-        usuario = request.form.get("usuario", "")
+
+        usuario = request.form.get("usuario", "").strip()
         senha = request.form.get("senha", "")
-        if (usuario_configurado and senha_configurada
-                and hmac.compare_digest(usuario, usuario_configurado)
-                and hmac.compare_digest(senha, senha_configurada)):
+
+        caminho_db = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "livros.db"
+        )
+
+        conexao = sqlite3.connect(caminho_db)
+        conexao.row_factory = sqlite3.Row
+
+        administrador = conexao.execute(
+            "SELECT * FROM usuarios WHERE usuario = ?",
+            (usuario,)
+        ).fetchone()
+
+        conexao.close()
+
+        if administrador and check_password_hash(
+            administrador["senha"], senha
+        ):
             session.clear()
             session["administrador"] = True
             session["csrf_token"] = secrets.token_urlsafe(32)
+
             flash("Login realizado.", "sucesso")
             return redirect(url_for("admin"))
-        flash("Credenciais inválidas ou administrador não configurado.", "erro")
-    return render_template("login.html", csrf_token=session["csrf_token"])
+
+        flash("Credenciais inválidas.", "erro")
+
+    return render_template(
+        "login.html",
+        csrf_token=session["csrf_token"]
+    )
+
 
 
 @app.route("/admin/logout", methods=["POST"])

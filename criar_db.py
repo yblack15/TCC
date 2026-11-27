@@ -110,3 +110,20 @@ conn.commit()
 conn.close()
 
 print("Livro adicionado!")
+
+import sqlite3
+
+conexao = sqlite3.connect('livros.db')
+
+conexao.execute('''
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario TEXT UNIQUE NOT NULL,
+    senha TEXT NOT NULL
+)
+''')
+
+conexao.commit()
+conexao.close()
+
+print("Tabela de usuários criada!")
