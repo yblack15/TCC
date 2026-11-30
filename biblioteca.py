@@ -16,6 +16,10 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or "biblioteca-chave-fixa-2026-projeto-escolar"
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
 
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 BASE_DIR = Path(__file__).resolve().parent
 PASTA_PDFS = BASE_DIR / "pdfs"
 PASTA_CAPAS = BASE_DIR / "static" / "capas"
