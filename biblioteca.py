@@ -13,7 +13,7 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.secret_key = os.environ.get("SECRET_KEY") or "biblioteca-chave-fixa-2026-projeto-escolar"
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
 
 BASE_DIR = Path(__file__).resolve().parent
